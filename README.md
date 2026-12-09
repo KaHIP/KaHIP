@@ -263,6 +263,7 @@ These programs and configurations take a graph and partition it more or less seq
 | Fast Partitioning      | Social | kaffpa preconfiguration set to fsocial                                                             |
 | Good Partitioning      | Social | kaffpa preconfiguration set to esocial                                                             |
 | Very Good Partitioning | Social | kaffpa preconfiguration set to ssocial                                                             |
+| Best kaffpa Quality    | Social | kaffpa preconfiguration set to ultrasocial (about 2x the time of ssocial; also for kaffpaE)        |
 | Highest Quality        | Social | kaffpaE, use mpirun, large time limit, preconfiguration ssocial                                    |
 | Even Higher Quality    |        | kaffpaE, use mpirun, large time limit, use the options --mh_enable_tabu_search, --mh_enable_kabapE |
 | Connected Blocks (Exp) |        | kaffpa or kaffpaE, preconfiguration strong, --connected_blocks (input graph must be connected); library: kaffpa_connected_blocks |

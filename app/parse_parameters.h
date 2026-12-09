@@ -129,11 +129,11 @@ int parse_parameters(int argn, char **argv,
         struct arg_int *initial_partition_optimize_multitry_rounds   = arg_int0(NULL, "initial_partition_optimize_multitry_rounds", NULL, "(Default: 100)");
 
 #ifdef MODE_KAFFPA
-        struct arg_rex *preconfiguration                     = arg_rex1(NULL, "preconfiguration", "^(ultra|strong|eco|fast|fsocial|esocial|ssocial)$", "VARIANT", REG_EXTENDED, "Use a preconfiguration. (Default: eco) [ultra|strong|eco|fast|fsocial|esocial|ssocial]." );
+        struct arg_rex *preconfiguration                     = arg_rex1(NULL, "preconfiguration", "^(ultrasocial|ultra|strong|eco|fast|fsocial|esocial|ssocial)$", "VARIANT", REG_EXTENDED, "Use a preconfiguration. (Default: eco) [ultra|strong|eco|fast|fsocial|esocial|ssocial|ultrasocial]." );
 #elif MODE_NODEORDERING
-        struct arg_rex *preconfiguration                     = arg_rex0(NULL, "preconfiguration", "^(ultra|strong|eco|fast|fsocial|esocial|ssocial)$", "VARIANT", REG_EXTENDED, "Use a preconfiguration. (Default: eco) [ultra|strong|eco|fast|fsocial|esocial|ssocial]." );
+        struct arg_rex *preconfiguration                     = arg_rex0(NULL, "preconfiguration", "^(ultrasocial|ultra|strong|eco|fast|fsocial|esocial|ssocial)$", "VARIANT", REG_EXTENDED, "Use a preconfiguration. (Default: eco) [ultra|strong|eco|fast|fsocial|esocial|ssocial|ultrasocial]." );
 #else
-        struct arg_rex *preconfiguration                     = arg_rex0(NULL, "preconfiguration", "^(ultra|strong|eco|fast|fsocial|esocial|ssocial)$", "VARIANT", REG_EXTENDED, "Use a preconfiguration. (Default: strong) [ultra|strong|eco|fast|fsocial|esocial|ssocial]." );
+        struct arg_rex *preconfiguration                     = arg_rex0(NULL, "preconfiguration", "^(ultrasocial|ultra|strong|eco|fast|fsocial|esocial|ssocial)$", "VARIANT", REG_EXTENDED, "Use a preconfiguration. (Default: strong) [ultra|strong|eco|fast|fsocial|esocial|ssocial|ultrasocial]." );
 #endif
 
         struct arg_dbl *time_limit                           = arg_dbl0(NULL, "time_limit", NULL, "Time limit in s. Default 0s .");
@@ -418,6 +418,8 @@ int parse_parameters(int argn, char **argv,
                         cfg.ecosocial_separator(partition_config);
                 } else if (strcmp("ssocial", preconfiguration->sval[0]) == 0) {
                         cfg.strongsocial_separator(partition_config);
+                } else if (strcmp("ultrasocial", preconfiguration->sval[0]) == 0) {
+                        cfg.strongsocial_separator(partition_config);
                 } else {
                         fprintf(stderr, "Invalid preconfiguration variant: \"%s\"\n", preconfiguration->sval[0]);
                         arg_freetable(argtable_fordeletion, sizeof(argtable_fordeletion) / sizeof(argtable_fordeletion[0]));
@@ -438,6 +440,8 @@ int parse_parameters(int argn, char **argv,
                         cfg.ecosocial(partition_config);
                 } else if (strcmp("ssocial", preconfiguration->sval[0]) == 0) {
                         cfg.strongsocial(partition_config);
+                } else if (strcmp("ultrasocial", preconfiguration->sval[0]) == 0) {
+                        cfg.ultrasocial(partition_config);
                 } else {
                         fprintf(stderr, "Invalid preconfiguration variant: \"%s\"\n", preconfiguration->sval[0]);
                         arg_freetable(argtable_fordeletion, sizeof(argtable_fordeletion) / sizeof(argtable_fordeletion[0]));
