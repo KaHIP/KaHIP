@@ -21,7 +21,9 @@ jobs:
         argument: ["", "-D64BITMODE=On"]
     steps:
     - name: Install dependencies
-      run: sudo apt-get install -y gfortran libopenmpi-dev openmpi-bin
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gfortran libopenmpi-dev openmpi-bin
     - uses: actions/checkout@v5
       with:
         submodules: 'recursive'
