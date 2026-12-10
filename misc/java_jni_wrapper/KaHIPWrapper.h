@@ -21,6 +21,8 @@ extern "C" {
 #define KaHIPWrapper_KAHIP_STRONGSOCIAL 5L
 #undef KaHIPWrapper_KAHIP_ULTRA
 #define KaHIPWrapper_KAHIP_ULTRA 6L
+#undef KaHIPWrapper_KAHIP_ULTRASOCIAL
+#define KaHIPWrapper_KAHIP_ULTRASOCIAL 7L
 /*
  * Class:     KaHIPWrapper
  * Method:    cnativeKaffpa

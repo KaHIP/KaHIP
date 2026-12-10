@@ -37,6 +37,7 @@ module kahip
   integer(c_int), parameter, public :: KAHIP_ECOSOCIAL    = 4
   integer(c_int), parameter, public :: KAHIP_STRONGSOCIAL = 5
   integer(c_int), parameter, public :: KAHIP_ULTRA        = 6
+  integer(c_int), parameter, public :: KAHIP_ULTRASOCIAL  = 7
 
   ! process mapping modes
   integer(c_int), parameter, public :: KAHIP_MAPMODE_MULTISECTION = 0

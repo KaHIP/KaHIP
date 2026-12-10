@@ -1,4 +1,4 @@
-KaHIP v3.30
+KaHIP v3.31
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![C++](https://img.shields.io/badge/C++-11/14-blue.svg)](https://isocpp.org/)
 [![CMake](https://img.shields.io/badge/CMake-3.10+-064F8C.svg)](https://cmake.org/)
@@ -33,7 +33,7 @@ KaHIP v3.30
 
 - [About](#about)
 - [Example Users](#example-users)
-- [What's New](#new-in-v328)
+- [What's New](#new-in-v331)
 - [Installation](#installation-notes)
   - [Install via Homebrew](#install-via-homebrew)
   - [Downloading KaHIP](#downloading-kahip)
@@ -82,6 +82,9 @@ Some projects that use KaHIP or ParHIP:
 - [meshio++](https://github.com/loumalouomega/meshioplusplus): mesh input/output and partitioning
 
 A longer list, including papers that use KaHIP, is in [docs/kahip_users.pdf](docs/kahip_users.pdf).
+
+## NEW in v3.31:
+- *New preconfiguration `ultrasocial`* ([one-page description](manual/ultra.pdf), page 2): `--preconfiguration=ultrasocial` (mode `ULTRASOCIAL` in the C/C++ interface, `kahip.ULTRASOCIAL` in Python) uses the coarsening of `strongsocial` with the refinement and the work budget of `ultra`. On 16 social and web graphs (k = 16 and 64, 3 seeds) it gives 3.6% smaller cuts than `ssocial` at 1.97x its time; plain `ultra`, whose coarsening is built for meshes, is 1.4% worse than `ssocial` there at 4.0x its time. All other preconfigurations are bit-identical. Details are in [PR #192](https://github.com/KaHIP/KaHIP/pull/192).
 
 ## NEW in v3.30:
 - *Faster ParHIP*: ParHIP's partitioning is 2.5x faster in geometric mean and 3.2x faster in total time over a benchmark of 180 jobs (20 graphs, k = 8 and 64, 1 to 32 processes, all six preconfigurations); reading the graph is 2.8x faster in geometric mean and 3.6x faster in total. Most changes give bit-identical partitions; the others (coarsening node order, input distribution, coarse rebalancing, refinement round budget) passed a quality gate against the previous version, and the geometric mean edge cut is 0.5% smaller. Main changes: an mmap graph reader with a hand-written parser and balanced input distribution, cache-friendly coarsening label propagation with open-addressing maps and prefetching, array-based contraction with reused ghost send lists, sort-based projection, refinement rounds of equal edge work, and a buffered partition writer. It was developed with [Agentic Algorithm Engineering](https://github.com/CHSZLab/AgenticAlgorithmEngineering) (AAE). Details are in [PR #189](https://github.com/KaHIP/KaHIP/pull/189).
@@ -263,6 +266,7 @@ These programs and configurations take a graph and partition it more or less seq
 | Fast Partitioning      | Social | kaffpa preconfiguration set to fsocial                                                             |
 | Good Partitioning      | Social | kaffpa preconfiguration set to esocial                                                             |
 | Very Good Partitioning | Social | kaffpa preconfiguration set to ssocial                                                             |
+| Best kaffpa Quality    | Social | kaffpa preconfiguration set to ultrasocial (about 2x the time of ssocial; also for kaffpaE)        |
 | Highest Quality        | Social | kaffpaE, use mpirun, large time limit, preconfiguration ssocial                                    |
 | Even Higher Quality    |        | kaffpaE, use mpirun, large time limit, use the options --mh_enable_tabu_search, --mh_enable_kabapE |
 | Connected Blocks (Exp) |        | kaffpa or kaffpaE, preconfiguration strong, --connected_blocks (input graph must be connected); library: kaffpa_connected_blocks |

@@ -68,6 +68,9 @@ void internal_kaffpa_set_configuration( configuration & cfg,
                 case STRONGSOCIAL: 
                         cfg.strongsocial(partition_config);
                         break;
+                case ULTRASOCIAL: 
+                        cfg.ultrasocial(partition_config);
+                        break;
                 default: 
                         cfg.eco(partition_config);
                         break;
@@ -331,6 +334,7 @@ void internal_nodeseparator_call(PartitionConfig & partition_config,
                                 cfg.eco_separator(partition_config);
                                 //cfg.ecosocial_separator(partition_config);
                                 break;
+                        case ULTRASOCIAL: 
                         case STRONGSOCIAL: 
                                 //cfg.strongsocial_separator(partition_config);
                                 cfg.strong_separator(partition_config);
@@ -401,6 +405,9 @@ void node_separator(int* n,
                 case STRONGSOCIAL: 
                         cfg.strongsocial(partition_config);
                         break;
+                case ULTRASOCIAL: 
+                        cfg.ultrasocial(partition_config);
+                        break;
                 default: 
                         cfg.eco(partition_config);
                         break;
@@ -453,6 +460,7 @@ void reduced_nd(int* n,
                 case ECOSOCIAL: 
                         cfg.ecosocial_separator(partition_config);
                         break;
+                case ULTRASOCIAL: 
                 case STRONGSOCIAL: 
                         cfg.strongsocial_separator(partition_config);
                         break;
@@ -693,6 +701,9 @@ void process_mapping(int* n, int* vwgt, kahip_idx* xadj,
                         break;
                 case STRONGSOCIAL: 
                         cfg.strongsocial(partition_config);
+                        break;
+                case ULTRASOCIAL: 
+                        cfg.ultrasocial(partition_config);
                         break;
                 default: 
                         cfg.eco(partition_config);

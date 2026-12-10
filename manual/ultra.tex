@@ -37,6 +37,11 @@ at a fixed time limit. Every change is guarded by a field that only \cfg{ultra} 
 change was stated as a hypothesis, implemented, measured on a fixed benchmark against a fixed quality gate, and kept
 only if the cuts improved.
 
+\textbf{Social and web graphs.} \cfg{ultra} inherits the edge-matching coarsening of \cfg{strong}, which is built for
+meshes; under a power-law degree distribution that coarsening, not the refinement, is the limiting factor, and
+\cfg{ultra} then loses to \cfg{strongsocial}. The \cfg{ultrasocial} preconfiguration keeps everything below but
+replaces the coarsening by the one of \cfg{strongsocial}; it is described on page~2.
+
 \begin{center}
 \begin{tikzpicture}[
   box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=7mm,inner sep=3pt},
@@ -117,6 +122,99 @@ kaffpa time & 2.0$\times$ v3.26 \cfg{strong}; below v3.25 \cfg{strong} on every 
 kaffpaE, KaBaPE & same time limit, vs \cfg{strong} inside: QE 0.991--0.995 (kaffpaE), 0.984--0.987 (KaBaPE)\\
 \bottomrule
 \end{tabular}
+
+
+
+\newpage
+\setcounter{section}{0}
+
+\begin{center}
+  {\Large\bfseries The \cfg{ultrasocial} preconfiguration of KaHIP}\\[3pt]
+  {\normalsize Christian Schulz \quad$\cdot$\quad December 10, 2026}
+\end{center}
+
+\vspace{-2pt}
+\textbf{Goal.} Make the quality \cfg{ultra} buys on meshes available on social and web graphs. Edge-matching
+coarsening contracts badly when a few nodes carry a huge share of the degree: most of the graph stays unmatched per
+level, the hierarchy is shallow, and the refinement never sees a good coarse partition. \cfg{strongsocial} fixes
+exactly that with cluster coarsening, but refines like \cfg{strong}. \cfg{ultrasocial} is the combination, and nothing
+more: \cfg{configuration::ultrasocial} calls \cfg{strongsocial} and then sets the same fields \cfg{ultra} sets.
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=7mm,inner sep=3pt},
+  new/.style={box,fill=blue!8,draw=blue!60!black},
+  soc/.style={box,fill=orange!10,draw=orange!70!black},
+  >={Stealth[length=4pt]}, node distance=4.5mm]
+  \node[soc] (c) {cluster coarsening\\(ensemble)};
+  \node[soc,right=of c] (ip) {initial partitioning\\(clustered)};
+  \node[new,right=of ip] (jet) {Jet refinement\\(negative-gain LP)};
+  \node[box,right=of jet] (fm) {k-way FM};
+  \node[new,right=of fm] (flow) {pairwise flows\\(unlocked model $F_H$)};
+  \node[new,right=of flow] (rep) {k=2: 3 V-cycles\\k>2: best of 2 runs};
+  \draw[->] (c) -- (ip); \draw[->] (ip) -- (jet); \draw[->] (jet) -- (fm); \draw[->] (fm) -- (flow);
+  \draw[->] (flow) -- (rep);
+  \draw[->,dashed] (flow.south) to[bend left=10] node[below=1pt,font=\scriptsize,inner sep=0pt,fill=white]{every level} (jet.south);
+\end{tikzpicture}
+\end{center}
+\vspace{-6pt}
+
+\section{What ultrasocial takes from where}
+\begin{itemize}
+  \item \textbf{Coarsening and initial partitioning, from \cfg{strongsocial}} (\cfg{configuration::strongsocial} and
+  \cfg{standardsnw} in \cfg{app/configuration.h}): size-constrained label propagation instead of edge matching
+  (\cfg{CLUSTER\_COARSENING}); ensemble clusterings, which overlay several label-propagation runs and contract only
+  what all of them agree on (2 to 15 runs, depending on $k$); cluster coarsening inside initial partitioning as well;
+  the stop rule \cfg{STOP\_RULE\_MULTIPLE\_K} at 5000 nodes per block, so the hierarchy depth follows $k$ instead of a
+  fixed node count; coarsening balance factor 0.016, and 0 for $k\le 8$; plain label-propagation refinement off.
+  \item \textbf{Refinement and work budget, from \cfg{ultra}} (page~1): Jet refinement~[2] on every level before the
+  k-way FM, the unlocked flow model $F_H$~[3] in the pairwise flow refinement, 3 V-cycles for $k=2$ and the best of
+  2 independent runs for $k>2$, and inside kaffpaE and KaBaPE the two memetic changes, balanced individuals first and
+  keep the input partition.
+\end{itemize}
+
+\section{Key results}
+16 social and web graphs from 24\,316 to 16\,138\,468 edges, $k\in\{16,64\}$, seeds 0 to 2, $\varepsilon=3\%$,
+384 runs. Each entry is a geometric mean of per-(graph, $k$, seed) ratios against \cfg{ssocial} at the same seed,
+over the 93 of 96 cells in which all four configurations finished.
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& cut, $k=16$ & cut, $k=64$ & cut, all & time, all\\
+\midrule
+\cfg{ssocial} (\cfg{strongsocial}, baseline) & 1.0000 & 1.0000 & 1.0000 & 1.00$\times$\\
+\cfg{ultrasocial}                            & 0.9463 & 0.9829 & \textbf{0.9638} & \textbf{1.97$\times$}\\
+\cfg{ultrasocial} with one run instead of two & 0.9518 & 0.9864 & 0.9684 & 0.98$\times$\\
+\cfg{ultra} (mesh coarsening, same refinement) & 1.0156 & 1.0116 & 1.0137 & 4.01$\times$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{The coarsening is what matters here.} Plain \cfg{ultra} is 1.4\% \emph{worse} than \cfg{ssocial} at
+  four times its time, and 35\% worse on \cfg{in-2004}. The ultra refinement only pays once it sits on top of the
+  social coarsening.
+  \item \textbf{Most of the gain is the refinement, not the extra run.} With one run the cuts are 0.9684 at parity
+  time, so 3.2 of the 3.6 percentage points come for free; the second run buys the remaining 0.5 for exactly
+  $2\times$ the time. Users on a time budget should expect \cfg{ultrasocial}'s quality at roughly \cfg{ssocial}'s cost
+  from a single run.
+  \item \textbf{Balance and reproducibility.} No run of any configuration ended outside the 3\% bound (worst 1.02999).
+  Repeating 56 of the runs one at a time on an otherwise idle machine reproduced every cut exactly and every time
+  ratio to within 0.5\%; saturating all 16 cores costs a uniform 1.42$\times$ in wall time, which cancels in the ratios.
+  \item The three excluded cells are \cfg{as-skitter} at $k=64$, where plain \cfg{ultra} exceeded a 6-hour cap and
+  produced no partition; the rule for dropping such cells from every column was fixed before the runs started.
+\end{itemize}
+
+\section{Usage and compatibility}
+\cfg{-{}-preconfiguration=ultrasocial} for kaffpa, kaffpaE and KaBaPE; mode \cfg{ULTRASOCIAL} (= 7) in the C/C++
+interface, \cfg{kahip.ULTRASOCIAL} in Python, \cfg{KAHIP\_ULTRASOCIAL} in Fortran and in the JNI wrapper; settings in
+\cfg{configuration::ultrasocial} (\cfg{app/configuration.h}). With \cfg{-{}-mode=nodesep} it uses the
+\cfg{strongsocial} separator; there is no separate \cfg{ultrasocial} separator. The change adds code and removes none,
+and no existing code path reads a field it sets, so every other preconfiguration is bit-identical: checked over 320
+runs (kaffpa with all preconfigurations, $k\in\{2,8,64\}$, 2 seeds, 4 graphs; node\_separator and edge\_partitioning
+with all preconfigurations), comparing the checksum of every written partition as well as cut, boundary size, balance
+and maximum communication volume.
 
 
 \vspace{2pt}

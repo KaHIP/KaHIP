@@ -31,6 +31,7 @@ class configuration {
                 void fastsocial( PartitionConfig & config );
                 void ecosocial( PartitionConfig & config );
                 void strongsocial( PartitionConfig & config ); 
+                void ultrasocial( PartitionConfig & config );
 
                 void fastsocial_separator( PartitionConfig & config );
                 void ecosocial_separator( PartitionConfig & config );
@@ -610,6 +611,23 @@ inline void configuration::strongsocial( PartitionConfig & partition_config ) {
         partition_config.cluster_coarsening_during_ip = true;
         partition_config.ensemble_clusterings         = true;
 
+}
+
+// ultrasocial: strongsocial coarsening with the refinement and the work budget of ultra
+inline void configuration::ultrasocial( PartitionConfig & partition_config ) {
+        strongsocial(partition_config);
+        partition_config.flow_unlocked_model = true;
+        partition_config.jet_refinement      = true;
+        // kaffpaE: individuals over the balance bound rank behind every balanced one (fitness and final choice)
+        partition_config.mh_penalty_for_imbalance = true;
+        // kaffpaE: the input partition enters the population unchanged (never end worse than the input)
+        partition_config.mh_keep_input            = true;
+        // k = 2 has the least time headroom: one more V-cycle; otherwise best of two full runs
+        if( partition_config.k == 2 ) {
+                partition_config.global_cycle_iterations = 3;
+        } else {
+                partition_config.repetitions = 2;
+        }
 }
 
 #endif /* end of include guard: CONFIGURATION_3APG5V7Z */
