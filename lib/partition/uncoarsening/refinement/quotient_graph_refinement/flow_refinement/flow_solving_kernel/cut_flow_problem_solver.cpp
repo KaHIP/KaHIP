@@ -114,16 +114,33 @@ EdgeWeight cut_flow_problem_solver::convert_ds( const PartitionConfig & config,
         // cut {source} + LHS stripe, an upper bound on the maximum flow
         lhs_rhs_capacity = 0;
         NodeID no_lhs_stripe = lhs_boundary_stripe.size();
+        // Terminal capacities for the unlocked model, accumulated in the same pass that builds the
+        // stripe edges: a stripe node's edges to lhs/rhs nodes outside the stripes are exactly the
+        // ones this loop already classifies as outer boundary, so the model needs no second scan.
+        // Left empty for the locked model, which does not read them.
+        const bool unlocked = config.flow_unlocked_model;
+        std::vector<FlowType> to_source, to_sink;
+        if(unlocked) {
+                to_source.assign(lhs_boundary_stripe.size() + rhs_boundary_stripe.size(), 0);
+                to_sink.assign(lhs_boundary_stripe.size() + rhs_boundary_stripe.size(), 0);
+        }
         for( unsigned i = 0; i < lhs_boundary_stripe.size(); i++, idx++) {
                 NodeID node = lhs_boundary_stripe[i];
                 NodeID sourceID = idx;
                 bool is_outer_boundary = false;
                 forall_out_edges(G, e, node) {
-                        if(G.getPartitionIndex(G.getEdgeTarget(e)) == BOUNDARY_STRIPE_NODE)  {
+                        const PartitionID target_block = G.getPartitionIndex(G.getEdgeTarget(e));
+                        if(target_block == BOUNDARY_STRIPE_NODE)  {
                                 NodeID targetID     = old_to_new[G.getEdgeTarget(e)];
                                 if(sourceID < targetID) fG.new_edge(sourceID, targetID, G.getEdgeWeight(e), G.getEdgeWeight(e));
                                 if(targetID >= no_lhs_stripe) lhs_rhs_capacity += (NodeID) G.getEdgeWeight(e);
-                        } else is_outer_boundary = true;
+                        } else {
+                                is_outer_boundary = true;
+                                if(unlocked) {
+                                        if(target_block == lhs)      to_source[idx] += G.getEdgeWeight(e);
+                                        else if(target_block == rhs) to_sink[idx]   += G.getEdgeWeight(e);
+                                }
+                        }
                 } endfor
                 if(is_outer_boundary) {
                         outer_lhs_boundary.push_back(idx);
@@ -136,10 +153,17 @@ EdgeWeight cut_flow_problem_solver::convert_ds( const PartitionConfig & config,
                 NodeID sourceID = idx;
                 bool is_outer_boundary = false;
                 forall_out_edges(G, e, node) {
-                        if(G.getPartitionIndex(G.getEdgeTarget(e)) == BOUNDARY_STRIPE_NODE)  {
+                        const PartitionID target_block = G.getPartitionIndex(G.getEdgeTarget(e));
+                        if(target_block == BOUNDARY_STRIPE_NODE)  {
                                 NodeID targetID     = old_to_new[G.getEdgeTarget(e)];
                                 if(sourceID < targetID) fG.new_edge(sourceID, targetID, G.getEdgeWeight(e), G.getEdgeWeight(e));
-                        } else is_outer_boundary = true;
+                        } else {
+                                is_outer_boundary = true;
+                                if(unlocked) {
+                                        if(target_block == lhs)      to_source[idx] += G.getEdgeWeight(e);
+                                        else if(target_block == rhs) to_sink[idx]   += G.getEdgeWeight(e);
+                                }
+                        }
                 } endfor
                 if(is_outer_boundary) {
                         outer_rhs_boundary.push_back(idx);
@@ -149,8 +173,7 @@ EdgeWeight cut_flow_problem_solver::convert_ds( const PartitionConfig & config,
         if(outer_lhs_boundary.size() == 0 || outer_rhs_boundary.size() == 0) return false;
 
         // without a source or a sink edge in the unlocked model, use the locked model for this problem
-        if(config.flow_unlocked_model && connect_terminals_unlocked(G, lhs, rhs, lhs_boundary_stripe, rhs_boundary_stripe,
-                                                                    fG, lhs_rhs_capacity)) {
+        if(unlocked && connect_terminals_unlocked(no_lhs_stripe, to_source, to_sink, fG, lhs_rhs_capacity)) {
                 return true;
         }
 
@@ -177,32 +200,19 @@ EdgeWeight cut_flow_problem_solver::convert_ds( const PartitionConfig & config,
 // side. The value of an s-t cut is then the lhs-rhs cut of the partition it induces, and stripe nodes at the
 // border of the region may change sides (the original model ties them to source or sink).
 // The stripe edges are already in fG; the terminal edges are appended in stripe order, source edges first.
-bool cut_flow_problem_solver::connect_terminals_unlocked(graph_access & G,
-                                                         PartitionID & lhs,
-                                                         PartitionID & rhs,
-                                                         std::vector<NodeID> & lhs_boundary_stripe,
-                                                         std::vector<NodeID> & rhs_boundary_stripe,
+bool cut_flow_problem_solver::connect_terminals_unlocked(NodeID no_lhs_stripe,
+                                                         const std::vector<FlowType> & to_source,
+                                                         const std::vector<FlowType> & to_sink,
                                                          flow_graph & fG,
                                                          FlowType & lhs_rhs_capacity) {
-        NodeID no_lhs_stripe = lhs_boundary_stripe.size();
-        NodeID no_stripe     = no_lhs_stripe + rhs_boundary_stripe.size();
-        NodeID source        = no_stripe;
-        NodeID sink          = no_stripe + 1;
+        NodeID no_stripe = to_source.size();
+        NodeID source    = no_stripe;
+        NodeID sink      = no_stripe + 1;
 
-        std::vector<FlowType> to_source(no_stripe, 0);
-        std::vector<FlowType> to_sink(no_stripe, 0);
+        // to_source and to_sink were accumulated by convert_ds while it built the stripe edges
         bool has_source_edge = false;
         bool has_sink_edge   = false;
         for( NodeID idx = 0; idx < no_stripe; idx++) {
-                NodeID node = idx < no_lhs_stripe ? lhs_boundary_stripe[idx] : rhs_boundary_stripe[idx - no_lhs_stripe];
-                forall_out_edges(G, e, node) {
-                        PartitionID target_block = G.getPartitionIndex(G.getEdgeTarget(e));
-                        if(target_block == lhs) {
-                                to_source[idx] += G.getEdgeWeight(e);
-                        } else if(target_block == rhs) {
-                                to_sink[idx]   += G.getEdgeWeight(e);
-                        }
-                } endfor
                 has_source_edge |= to_source[idx] > 0;
                 has_sink_edge   |= to_sink[idx] > 0;
         }
