@@ -38,11 +38,9 @@ class cut_flow_problem_solver  {
 
 
                 // ultra only (config.flow_unlocked_model): terminal edges of the unlocked flow model
-                bool connect_terminals_unlocked(graph_access & G,
-                                                PartitionID & lhs,
-                                                PartitionID & rhs,
-                                                std::vector<NodeID> & lhs_boundary_stripe,
-                                                std::vector<NodeID> & rhs_boundary_stripe,
+                bool connect_terminals_unlocked(NodeID no_lhs_stripe,
+                                                const std::vector<FlowType> & to_source,
+                                                const std::vector<FlowType> & to_sink,
                                                 flow_graph & fG,
                                                 FlowType & lhs_rhs_capacity);
 
