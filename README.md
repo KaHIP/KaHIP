@@ -1,4 +1,4 @@
-KaHIP v3.30
+KaHIP v3.31
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![C++](https://img.shields.io/badge/C++-11/14-blue.svg)](https://isocpp.org/)
 [![CMake](https://img.shields.io/badge/CMake-3.10+-064F8C.svg)](https://cmake.org/)
@@ -33,7 +33,7 @@ KaHIP v3.30
 
 - [About](#about)
 - [Example Users](#example-users)
-- [What's New](#new-in-v328)
+- [What's New](#new-in-v331)
 - [Installation](#installation-notes)
   - [Install via Homebrew](#install-via-homebrew)
   - [Downloading KaHIP](#downloading-kahip)
@@ -83,8 +83,10 @@ Some projects that use KaHIP or ParHIP:
 
 A longer list, including papers that use KaHIP, is in [docs/kahip_users.pdf](docs/kahip_users.pdf).
 
+## NEW in v3.31:
+- *New preconfiguration `ultrasocial`* ([one-page description](manual/ultra.pdf), page 2): `--preconfiguration=ultrasocial` (mode `ULTRASOCIAL` in the C/C++ interface, `kahip.ULTRASOCIAL` in Python) uses the coarsening of `strongsocial` with the refinement and the work budget of `ultra`. On 16 social and web graphs (k = 16 and 64, 3 seeds) it gives 3.6% smaller cuts than `ssocial` at 1.97x its time; plain `ultra`, whose coarsening is built for meshes, is 1.4% worse than `ssocial` there at 4.0x its time. All other preconfigurations are bit-identical. Details are in [PR #192](https://github.com/KaHIP/KaHIP/pull/192).
+
 ## NEW in v3.30:
-- *New preconfiguration `ultrasocial`*: `--preconfiguration=ultrasocial` (mode `ULTRASOCIAL` in the C/C++ interface, `kahip.ULTRASOCIAL` in Python, `KAHIP_ULTRASOCIAL` in Fortran and the JNI wrapper) combines the coarsening of `ssocial` (`strongsocial`: cluster coarsening with ensemble clusterings and a stop rule that scales with k, which is what power-law degree distributions need) with the refinement and the work budget of `ultra` (Jet refinement before the k-way FM on every level, the unlocked flow model in the pairwise flow refinement, 3 V-cycles for k = 2 and the best of 2 runs for k > 2, and inside kaffpaE and KaBaPE balanced individuals ahead of overloaded ones plus `--input_partition` kept in the population). Over 16 social and web graphs (PGPgiantcompo to eu-2005, 24K to 16.1M edges), k = 16 and 64, seeds 0 to 2, it gives **3.6% smaller cuts than `ssocial` in geometric mean at 1.97x its time** (5.4% at k = 16, 1.7% at k = 64), with no run outside the 3% balance bound. Plain `ultra` is not a substitute on these inputs: with mesh coarsening it is 1.4% *worse* than `ssocial` at 4.0x its time, and on `in-2004` it is 35% worse, so the social coarsening is doing the essential work and the ultra refinement adds to it. All other preconfigurations are bit-identical to v3.29, verified over a 320-run matrix (every written partition compared by checksum, plus cut, boundary size, balance and maximum communication volume).
 - *Faster ParHIP*: ParHIP's partitioning is 2.5x faster in geometric mean and 3.2x faster in total time over a benchmark of 180 jobs (20 graphs, k = 8 and 64, 1 to 32 processes, all six preconfigurations); reading the graph is 2.8x faster in geometric mean and 3.6x faster in total. Most changes give bit-identical partitions; the others (coarsening node order, input distribution, coarse rebalancing, refinement round budget) passed a quality gate against the previous version, and the geometric mean edge cut is 0.5% smaller. Main changes: an mmap graph reader with a hand-written parser and balanced input distribution, cache-friendly coarsening label propagation with open-addressing maps and prefetching, array-based contraction with reused ghost send lists, sort-based projection, refinement rounds of equal edge work, and a buffered partition writer. It was developed with [Agentic Algorithm Engineering](https://github.com/CHSZLab/AgenticAlgorithmEngineering) (AAE). Details are in [PR #189](https://github.com/KaHIP/KaHIP/pull/189).
 - *Example*: ParHIP on uk-2007-05, k = 64, 128 cores, fastsocial, seeds 0 to 4:
 
