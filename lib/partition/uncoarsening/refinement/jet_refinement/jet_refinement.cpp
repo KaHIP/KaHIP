@@ -162,6 +162,9 @@ private:
         std::vector<EdgeWeight>  gain;
         std::vector<char> is_cand, in_cand, dirty, locked, bnd;
         std::vector<NodeID> bpos, blist, cand, dirty_list, locked_list;
+        // one boundary recomputation per node per apply(): part[] is frozen inside apply, so
+        // update_bnd is idempotent there and the repeated calls were pure work.
+        std::vector<unsigned> bnd_stamp; unsigned bnd_round = 0;
         std::vector<EdgeWeight> wdeg;   // weighted degree
         std::vector<char> moved_now;
         std::vector<PartitionID> old_part;
@@ -181,6 +184,11 @@ private:
         void clear() {
                 for(PartitionID b : touched) conn[b] = 0;
                 touched.clear();
+        }
+        void touch_bnd(NodeID v) {
+                if(bnd_stamp[v] == bnd_round) return;
+                bnd_stamp[v] = bnd_round;
+                update_bnd(v);
         }
         void mark_dirty(NodeID v) {
                 if(!dirty[v]) { dirty[v] = 1; dirty_list.push_back(v); }
@@ -227,6 +235,8 @@ private:
         }
         // apply all moves at once: weights, cut change, journal, and the nodes to evaluate again
         void apply(const std::vector<move> & moves) {
+                if(bnd_stamp.size() < part.size()) bnd_stamp.assign(part.size(), 0);
+                bnd_round++;
                 for(const move & m : moves) {
                         NodeID v = m.v;
                         moved_now[v] = 1; old_part[v] = part[v];
@@ -248,10 +258,10 @@ private:
                 }
                 for(const move & m : moves) {
                         NodeID v = m.v;
-                        mark_dirty(v); update_bnd(v);
+                        mark_dirty(v); touch_bnd(v);
                         forall_out_edges(G, e, v) {
                                 NodeID u = G.getEdgeTarget(e);
-                                mark_dirty(u); update_bnd(u);
+                                mark_dirty(u); touch_bnd(u);
                         } endfor
                 }
                 for(const move & m : moves) moved_now[m.v] = 0;
