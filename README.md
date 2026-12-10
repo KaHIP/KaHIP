@@ -1,4 +1,4 @@
-KaHIP v3.31
+KaHIP v3.32
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![C++](https://img.shields.io/badge/C++-11/14-blue.svg)](https://isocpp.org/)
 [![CMake](https://img.shields.io/badge/CMake-3.10+-064F8C.svg)](https://cmake.org/)
@@ -33,7 +33,7 @@ KaHIP v3.31
 
 - [About](#about)
 - [Example Users](#example-users)
-- [What's New](#new-in-v331)
+- [What's New](#new-in-v332)
 - [Installation](#installation-notes)
   - [Install via Homebrew](#install-via-homebrew)
   - [Downloading KaHIP](#downloading-kahip)
@@ -82,6 +82,9 @@ Some projects that use KaHIP or ParHIP:
 - [meshio++](https://github.com/loumalouomega/meshioplusplus): mesh input/output and partitioning
 
 A longer list, including papers that use KaHIP, is in [docs/kahip_users.pdf](docs/kahip_users.pdf).
+
+## NEW in v3.32:
+- *Faster `ultrasocial`*: `ultrasocial` is 6.3% faster in geometric mean (10 social and web graphs, k = 8, 16 and 64, 2 seeds, paired interleaved runs on an idle machine) and its output is **byte-identical** to v3.31. Two changes, both pure removals of repeated work: Jet refinement now recomputes a node's boundary status at most once per batch of applied moves instead of once per incident move, since the partition is frozen while a batch is applied (-5.0%); and the unlocked flow model accumulates the capacities of its source and sink edges while the flow network is built, instead of scanning every flow region a second time (-1.4%). Both code paths belong to `ultra` as well, which was not measured separately. Every preconfiguration, `ultrasocial` and `ultra` included, reproduces the v3.31 output exactly, verified per change over a 352-run matrix (every written partition compared by checksum, plus cut, boundary size, balance and maximum communication volume, over all eight preconfigurations at k = 2, 8 and 64 on 4 graphs and 2 seeds, plus `node_separator` and `edge_partitioning`). Developed with [Agentic Algorithm Engineering](https://github.com/CHSZLab/AgenticAlgorithmEngineering) (AAE). Details are in [PR #193](https://github.com/KaHIP/KaHIP/pull/193) and [PR #195](https://github.com/KaHIP/KaHIP/pull/195).
 
 ## NEW in v3.31:
 - *New preconfiguration `ultrasocial`* ([one-page description](manual/ultra.pdf), page 2): `--preconfiguration=ultrasocial` (mode `ULTRASOCIAL` in the C/C++ interface, `kahip.ULTRASOCIAL` in Python) uses the coarsening of `strongsocial` with the refinement and the work budget of `ultra`. On 16 social and web graphs (k = 16 and 64, 3 seeds) it gives 3.6% smaller cuts than `ssocial` at 1.97x its time; plain `ultra`, whose coarsening is built for meshes, is 1.4% worse than `ssocial` there at 4.0x its time. All other preconfigurations are bit-identical. Details are in [PR #192](https://github.com/KaHIP/KaHIP/pull/192).
