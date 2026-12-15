@@ -432,6 +432,13 @@ if(BUILDFORTRAN)
   add_test(NAME fortran_interface COMMAND kahip_fortran_example)
 endif()
 
+# kaffpa must stay callable from several threads at once
+find_package(Threads REQUIRED)
+enable_testing()
+add_executable(kaffpa_threads_test tests/kaffpa_threads_test.cpp)
+target_link_libraries(kaffpa_threads_test PRIVATE kahip_static Threads::Threads)
+add_test(NAME kaffpa_threads_test COMMAND kaffpa_threads_test)
+
 # ParHIP
 if(NOT NOMPI AND PARHIP)
   enable_testing()
