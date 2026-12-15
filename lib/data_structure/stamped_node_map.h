@@ -23,13 +23,13 @@ template <typename V>
 class stamped_node_map {
 public:
         stamped_node_map() : m_store(nullptr), m_gen(0), m_size(0) {
-                std::vector<store*> & p = pool();
-                for(size_t i = 0; i < p.size() && !m_store; i++) {
-                        if(!p[i]->busy) m_store = p[i];
+                store_pool & p = pool();
+                for(size_t i = 0; i < p.stores.size() && !m_store; i++) {
+                        if(!p.stores[i]->busy) m_store = p.stores[i];
                 }
-                if(!m_store && p.size() < MAX_STORES) {
-                        p.push_back(new store());
-                        m_store = p.back();
+                if(!m_store && p.stores.size() < MAX_STORES) {
+                        p.stores.push_back(new store());
+                        m_store = p.stores.back();
                 }
                 if(m_store) {
                         m_store->busy = true;
@@ -113,7 +113,14 @@ private:
                 unsigned gen = 0;
                 bool busy    = false;
         };
-        static std::vector<store*> & pool() { static std::vector<store*> p; return p; }
+        // one pool per thread: the maps are scratch space of the calling thread, so a
+        // shared pool would hand the same store to two threads at once. The pool owns its
+        // stores and frees them when the thread ends.
+        struct store_pool {
+                std::vector<store*> stores;
+                ~store_pool() { for(size_t i = 0; i < stores.size(); i++) delete stores[i]; }
+        };
+        static store_pool & pool() { static thread_local store_pool p; return p; }
 
         store * m_store;
         unsigned m_gen;

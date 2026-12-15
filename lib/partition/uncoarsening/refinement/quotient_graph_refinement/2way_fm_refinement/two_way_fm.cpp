@@ -50,19 +50,20 @@ struct fm_degree_cache {
         bool valid(NodeID u) const { return stamp[u] == cur; }
         void store(NodeID u, EdgeWeight i, EdgeWeight e) { stamp[u] = cur; int_deg[u] = i; ext_deg[u] = e; }
 };
-fm_degree_cache g_deg;
+thread_local fm_degree_cache g_deg;
 }
 
 // int/ext degree of node (in block own, other block other) through the cache
 static inline void cached_int_ext_degree(two_way_fm & fm, graph_access & G, NodeID node,
                                          PartitionID own, PartitionID other,
                                          EdgeWeight & int_degree, EdgeWeight & ext_degree) {
-        if(!g_deg.valid(node)) {
+        fm_degree_cache & dc = g_deg; // thread-local lookup once, not per access
+        if(!dc.valid(node)) {
                 fm.int_ext_degree(G, node, own, other, int_degree, ext_degree);
-                g_deg.store(node, int_degree, ext_degree);
+                dc.store(node, int_degree, ext_degree);
         } else {
-                int_degree = g_deg.int_deg[node];
-                ext_degree = g_deg.ext_deg[node];
+                int_degree = dc.int_deg[node];
+                ext_degree = dc.ext_deg[node];
         }
 }
 
@@ -70,6 +71,7 @@ static inline void cached_int_ext_degree(two_way_fm & fm, graph_access & G, Node
 // cached with its pre-move degrees, then applies the effect of the move per edge
 static inline void update_neighbor_degrees(two_way_fm & fm, graph_access & G, NodeID node,
                                            PartitionID from, PartitionID to) {
+        fm_degree_cache & dc = g_deg; // thread-local lookup once, not per edge
         forall_out_edges(G, e, node) {
                 NodeID target = G.getEdgeTarget(e);
                 if(target == node) continue;
@@ -78,8 +80,8 @@ static inline void update_neighbor_degrees(two_way_fm & fm, graph_access & G, No
                 EdgeWeight i, x;
                 cached_int_ext_degree(fm, G, target, tp, tp == from ? to : from, i, x);
                 EdgeWeight w = G.getEdgeWeight(e);
-                if(tp == from) { g_deg.int_deg[target] -= w; g_deg.ext_deg[target] += w; }
-                else           { g_deg.ext_deg[target] -= w; g_deg.int_deg[target] += w; }
+                if(tp == from) { dc.int_deg[target] -= w; dc.ext_deg[target] += w; }
+                else           { dc.ext_deg[target] -= w; dc.int_deg[target] += w; }
         } endfor
 }
 

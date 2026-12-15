@@ -80,7 +80,7 @@ EdgeWeight cut_flow_problem_solver::convert_ds( const PartitionConfig & config,
         new_to_old_ids.resize(lhs_boundary_stripe.size() + rhs_boundary_stripe.size());
         // flow-graph id per stripe node, reused across calls: only stripe nodes (marked
         // BOUNDARY_STRIPE_NODE below, before any lookup) are read, so stale entries are never used
-        static std::vector<NodeID> old_to_new;
+        static thread_local std::vector<NodeID> old_to_new;
         if(old_to_new.size() < G.number_of_nodes()) old_to_new.resize(G.number_of_nodes());
         for( unsigned i = 0; i < lhs_boundary_stripe.size(); i++) {
                 G.setPartitionIndex(lhs_boundary_stripe[i], BOUNDARY_STRIPE_NODE);
@@ -269,7 +269,7 @@ EdgeWeight cut_flow_problem_solver::get_min_flow_max_cut(const PartitionConfig &
         if(!config.most_balanced_minimum_cuts && lhs_rhs_capacity == (FlowType) initial_cut) {
                 stop_flow = lhs_rhs_capacity;
         }
-        static bk_maxflow mf; // keeps its arrays between flow problems
+        static thread_local bk_maxflow mf; // keeps its arrays between flow problems
         FlowType flowvalue = mf.solve( fG, source, sink, stop_flow);
         if(flowvalue >= stop_flow) return initial_cut;
 
@@ -287,9 +287,9 @@ EdgeWeight cut_flow_problem_solver::get_min_flow_max_cut(const PartitionConfig &
                 // pair with flow f this is f < w, the same relation as "(node, target) unsaturated
                 // or (target, node) carries flow" in a network with one edge per direction; the
                 // reverse edges of the source and sink edges (capacity 0) are left out as before.
-                static std::vector<EdgeID> res_first;
-                static std::vector<NodeID> res_targets;
-                static std::vector<NodeWeight> res_weights;
+                static thread_local std::vector<EdgeID> res_first;
+                static thread_local std::vector<NodeID> res_targets;
+                static thread_local std::vector<NodeWeight> res_weights;
                 res_first.resize(fG.number_of_nodes()+1);
                 res_weights.resize(fG.number_of_nodes());
                 res_targets.clear();

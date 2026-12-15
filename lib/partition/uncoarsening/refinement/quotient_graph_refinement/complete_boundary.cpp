@@ -36,7 +36,7 @@ struct incidence_memo {
         std::vector<unsigned char> value;
         unsigned                   cur = 0;
 };
-incidence_memo & inc_memo() { static incidence_memo m; return m; }
+incidence_memo & inc_memo() { static thread_local incidence_memo m; return m; }
 }
 
 void complete_boundary::begin_fixed_partition_updates() {

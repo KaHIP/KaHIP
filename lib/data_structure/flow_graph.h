@@ -95,8 +95,8 @@ private:
                 FlowType rev_capacity;
         };
         // buffers kept between flow problems (taken by start_construction, returned when done)
-        static std::vector<pending_edge> & spare_pending() { static std::vector<pending_edge> b; return b; }
-        static std::vector<rEdge> & spare_edges() { static std::vector<rEdge> b; return b; }
+        static std::vector<pending_edge> & spare_pending() { static thread_local std::vector<pending_edge> b; return b; }
+        static std::vector<rEdge> & spare_edges() { static thread_local std::vector<rEdge> b; return b; }
 
         std::vector<EdgeID> m_offset;
         std::vector<rEdge> m_edges;
