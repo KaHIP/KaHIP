@@ -26,10 +26,10 @@ most_balanced_minimum_cuts::~most_balanced_minimum_cuts() {
 // component numbers), with vector stacks kept between calls.
 static int csr_strong_components( const std::vector<EdgeID> & first, const std::vector<NodeID> & targets,
                                   NodeID n, std::vector<int> & comp_num) {
-        static std::vector<int> dfsnum;
-        static std::vector<NodeID> unfinished;
-        static std::vector<NodeID> roots;
-        static std::vector< std::pair<NodeID,EdgeID> > iteration_stack;
+        static thread_local std::vector<int> dfsnum;
+        static thread_local std::vector<NodeID> unfinished;
+        static thread_local std::vector<NodeID> roots;
+        static thread_local std::vector< std::pair<NodeID,EdgeID> > iteration_stack;
         dfsnum.assign(n, -1);
         comp_num.assign(n, -1);
         int dfscount   = 0;
@@ -99,8 +99,8 @@ void most_balanced_minimum_cuts::compute_good_balanced_min_cut( graph_access & r
 static void csr_topological_sort( const std::vector<NodeID> & dag_first, const std::vector<NodeID> & dag_targets,
                                   std::vector<NodeID> & sorted_sequence) {
         const NodeID n = dag_first.size() - 1;
-        static std::vector<char> visited;
-        static std::vector<std::pair<NodeID, NodeID> > stack;
+        static thread_local std::vector<char> visited;
+        static thread_local std::vector<std::pair<NodeID, NodeID> > stack;
         visited.assign(n, 0);
         std::vector<NodeID> nodes(n);
         random_functions::permutate_vector_good(nodes, true);
@@ -215,13 +215,13 @@ void most_balanced_minimum_cuts::compute_good_balanced_min_cut( const std::vecto
                                                                 std::vector< NodeID > & new_rhs_nodes ) {
 
         NodeID n = weights.size();
-        static std::vector<int> components;
+        static thread_local std::vector<int> components;
         int comp_count = csr_strong_components(first, targets, n, components);
 
         // nodes of each component in increasing id order: comp_nodes[comp_begin[c] .. comp_begin[c+1])
-        static std::vector<NodeID> comp_begin;
-        static std::vector<NodeID> comp_nodes;
-        static std::vector<NodeID> pos;
+        static thread_local std::vector<NodeID> comp_begin;
+        static thread_local std::vector<NodeID> comp_nodes;
+        static thread_local std::vector<NodeID> pos;
         std::vector< NodeWeight > comp_weights(comp_count, 0);
         comp_begin.assign(comp_count+1, 0);
         for( NodeID node = 0; node < n; node++) {
@@ -240,9 +240,9 @@ void most_balanced_minimum_cuts::compute_good_balanced_min_cut( const std::vecto
         
         // component graph: the edges between different components, grouped by source component
         // in node and edge order, each target component once per source component (first occurrence)
-        static std::vector<NodeID> cedge_begin;
-        static std::vector<int> cedges;
-        static std::vector<int> contained;
+        static thread_local std::vector<NodeID> cedge_begin;
+        static thread_local std::vector<int> cedges;
+        static thread_local std::vector<int> contained;
         cedge_begin.assign(comp_count+1, 0);
         unsigned edge_count = 0;
         for( NodeID node = 0; node < n; node++) {
@@ -265,8 +265,8 @@ void most_balanced_minimum_cuts::compute_good_balanced_min_cut( const std::vecto
         }
 
         // the component DAG as CSR arrays (the same edges in the same order as the graph built before)
-        static std::vector<NodeID> dag_first;
-        static std::vector<NodeID> dag_targets;
+        static thread_local std::vector<NodeID> dag_first;
+        static thread_local std::vector<NodeID> dag_targets;
         dag_first.resize(comp_count + 1);
         dag_targets.clear();
         contained.assign(comp_count, -1);

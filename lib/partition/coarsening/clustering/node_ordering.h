@@ -41,8 +41,8 @@ public:
         // partitioning repeats the same coarsening of the same graph, so the last result is kept and
         // reused when the degree sequence is the same (checked entry by entry).
         void order_nodes_degree_cached(const PartitionConfig & config, graph_access & G, std::vector< NodeID > & ordered_nodes) {
-                static std::vector<EdgeID> cached_degrees;
-                static std::vector<NodeID> cached_order;
+                static thread_local std::vector<EdgeID> cached_degrees;
+                static thread_local std::vector<NodeID> cached_order;
                 const NodeID n = G.number_of_nodes();
                 bool same = cached_degrees.size() == n && ordered_nodes.size() == n;
                 for( NodeID node = 0; same && node < n; node++) {

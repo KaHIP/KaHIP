@@ -314,10 +314,10 @@ private:
         };
         template<typename T> static void take(std::vector<T> & v, std::vector<T> & spare) { v.swap(spare); v.clear(); }
         template<typename T> static void give(std::vector<T> & v, std::vector<T> & spare) { if(spare.capacity() < v.capacity()) spare.swap(v); }
-        static std::vector<node_state> & spare_st()  { static std::vector<node_state> b; return b; }
-        static std::vector<int> & spare_count()      { static std::vector<int> b; return b; }
-        static std::vector<NodeID> & spare_ring()    { static std::vector<NodeID> b; return b; }
-        static std::vector<NodeID> & spare_bfsqueue(){ static std::vector<NodeID> b; return b; }
+        static std::vector<node_state> & spare_st()  { static thread_local std::vector<node_state> b; return b; }
+        static std::vector<int> & spare_count()      { static thread_local std::vector<int> b; return b; }
+        static std::vector<NodeID> & spare_ring()    { static thread_local std::vector<NodeID> b; return b; }
+        static std::vector<NodeID> & spare_bfsqueue(){ static thread_local std::vector<NodeID> b; return b; }
 
         std::vector<node_state> m_st;
 	std::vector<int>       m_count;

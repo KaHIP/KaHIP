@@ -112,7 +112,7 @@ class size_constraint_label_propagation : public matching {
                         std::vector<Node>    pnodes;
                         std::vector<Edge>    pedges;
                 };
-                static reuse_store & reuse() { static reuse_store r; return r; }
+                static reuse_store & reuse() { static thread_local reuse_store r; return r; }
 
                 // degree node order of the graph, computed once per ensemble (it depends only on G)
                 std::vector<NodeID> m_degree_order;

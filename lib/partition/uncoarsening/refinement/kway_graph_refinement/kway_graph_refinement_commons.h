@@ -82,14 +82,22 @@ class kway_graph_refinement_commons  {
                         PartitionID block;
                         EdgeWeight  conn;
                 };
-                // Shared by all instances (single-threaded): a refinement core and its commons are
-                // created per localized search, so per-instance arrays of size n would cost O(n) each.
+                // Shared by all instances of one thread: a refinement core and its commons are
+                // created per localized search, so per-instance arrays of size n would cost O(n)
+                // each. One store per thread, since concurrent kaffpa calls refine different graphs.
                 struct cache_store {
                         std::vector<cache_hdr>   hdr;
                         std::vector<cache_entry> pool;
                         unsigned                 round = 0;
                 };
-                static cache_store & cache() { static cache_store s; return s; }
+                static cache_store & thread_cache() { static thread_local cache_store s; return s; }
+                // resolved once per instance: the thread-local lookup is too costly to repeat in
+                // compute_gain_cached, which runs per queried node
+                cache_store & cache() {
+                        if(!m_cache) m_cache = &thread_cache();
+                        return *m_cache;
+                }
+                cache_store * m_cache = nullptr;
 
                 //for efficient computation of internal and external degrees
                 struct round_struct {

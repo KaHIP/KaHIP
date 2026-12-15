@@ -30,7 +30,7 @@ bool boundary_bfs::boundary_bfs_search(graph_access & G,
         std::queue<NodeID> node_queue;
         // depth per node, reused across calls: all entries are -1 between calls; the nodes set in
         // this call are exactly the ones appended to reached_nodes, which are reset before returning
-        static std::vector<int> deepth_store;
+        static thread_local std::vector<int> deepth_store;
         if(deepth_store.size() < G.number_of_nodes()) deepth_store.resize(G.number_of_nodes(), -1);
         int * deepth = deepth_store.data();
         const size_t reached_begin = reached_nodes.size();
